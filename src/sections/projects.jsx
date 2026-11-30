@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import SectionHeader from '../components/SectionHeader.jsx'
-import { WarpCarousel, WARP_CAROUSEL_CARDS as REF } from '../components/ui/warp-carousel.tsx'
+import { WarpCarousel, WARP_CAROUSEL_CARDS as REF } from '@/components/ui/warp-carousel'
 
 // Outside the component on purpose: a new cards array on every render would rebuild the WebGL carousel.
 const projects = [

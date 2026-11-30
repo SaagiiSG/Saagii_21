@@ -22,7 +22,7 @@ const Alert = () => {
     >
       {/* mouse-follow spring lives on its own element so the entrance animation can't overwrite it */}
       <motion.div
-        className="h-10 px-5 rounded-full bg-[var(--ink)] text-[var(--paper)] flex items-center justify-center gap-2 shadow-lg"
+        className="h-10 px-5 rounded-full bg-(--ink) text-(--paper) flex items-center justify-center gap-2 shadow-lg"
         style={{ x: smoothX, y: smoothY }}
         onMouseLeave={() => {
           x.set(0);
@@ -31,7 +31,7 @@ const Alert = () => {
         onMouseMove={handleMouseMove}
       >
         <motion.span
-          className="w-[6px] h-[6px] rounded-full bg-[var(--vermillion)]"
+          className="w-[6px] h-[6px] rounded-full bg-(--vermillion)"
           animate={{ opacity: [1, 0.3, 1] }}
           transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
         />

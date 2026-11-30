@@ -25,7 +25,7 @@ export default function FollowingCranes() {
     if (!show) return null;
 
     return (
-        <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-[35]">
+        <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-35">
             <Suspense fallback={null}>
                 <CraneFlight progresses={[p1, p2, p3]} />
             </Suspense>

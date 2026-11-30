@@ -1,52 +1,84 @@
-@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@100..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap')
+layer(base);
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap')
+layer(base);
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@100..800&display=swap')
+layer(base);
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
 
-:root {
-  --paper: #f7f5f0;
-  --paper-deep: #edeae3;
-  --ink: #191816;
-  --ink-soft: #4c4a45;
-  --ink-faint: #8f8b82;
-  --vermillion: #bf3b22;
+@theme {
+  --font-*: initial;
+  --font-display: aeonik TRIAL;
+  --font-body: Outfit;
+
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-vermillion: var(--vermillion);
 
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-html {
-  scroll-behavior: smooth;
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
 }
 
-body {
-  background-color: var(--paper);
-  color: var(--ink);
+@utility header {
+  @apply font-['sora'] text-left uppercase leading-[32px] tracking-[6px] text-[14px] md:text-[16px] text-[#4c4a45];
 }
 
-::selection {
-  background: var(--ink);
-  color: var(--paper);
-}
+@layer utilities {
+  :root {
+    --paper: #f7f5f0;
+    --paper-deep: #edeae3;
+    --ink: #191816;
+    --ink-soft: #4c4a45;
+    --ink-faint: #8f8b82;
+    --vermillion: #bf3b22;
 
-.lexend {
-  font-family: "Lexend", sans-serif;
-  font-optical-sizing: auto;
-  font-style: normal;
-}
+    --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  }
 
-.sora {
-  font-family: "Sora", sans-serif;
-  font-optical-sizing: auto;
-  font-style: normal;
-}
+  html {
+    scroll-behavior: smooth;
+  }
 
-@layer components {
-  .header {
-    @apply font-['sora'] text-left uppercase leading-[32px] tracking-[6px] text-[14px] md:text-[16px] text-[#4c4a45];
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .lexend {
+    font-family: 'Lexend', sans-serif;
+    font-optical-sizing: auto;
+    font-style: normal;
+  }
+
+  .sora {
+    font-family: 'Sora', sans-serif;
+    font-optical-sizing: auto;
+    font-style: normal;
   }
 }
 

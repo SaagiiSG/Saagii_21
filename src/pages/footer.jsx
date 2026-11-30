@@ -15,8 +15,8 @@ function Link(props){
             transition={{ duration: 0.6, ease: EASE }}
             className="group w-[254px] flex items-center justify-start gap-2 h-[36px] ml-[36px] active:scale-[0.98]"
         >
-            <div className="w-2 h-2 bg-[var(--ink)] rounded-sm group-hover:scale-[1.5] group-hover:bg-[var(--vermillion)] duration-200 ease-out-strong"></div>
-            <p className="font-body font-extrabold tracking-[8px] text-[20px] border-b-2 border-b-transparent group-hover:border-b-[var(--vermillion)] group-hover:duration-300">{props.socialLink}</p>
+            <div className="w-2 h-2 bg-(--ink) rounded-xs group-hover:scale-[1.5] group-hover:bg-(--vermillion) duration-200 ease-out-strong"></div>
+            <p className="font-body font-extrabold tracking-[8px] text-[20px] border-b-2 border-b-transparent group-hover:border-b-(--vermillion) group-hover:duration-300">{props.socialLink}</p>
         </motion.a>
     )
 }
@@ -31,7 +31,7 @@ function ContactInfo(props){
             className="group w-[227px] flex flex-col items-start justify-center font-body ml-[36px]"
         >
             <h3 className="font-extrabold text-[24px]">{props.contactInfoName}</h3>
-            <p className="font-extrabold text-[16px] text-[var(--ink-soft)] group-hover:scale-105 duration-300 ease-out-strong">{props.contactInformation}</p>
+            <p className="font-extrabold text-[16px] text-(--ink-soft) group-hover:scale-105 duration-300 ease-out-strong">{props.contactInformation}</p>
         </motion.div>
     )
 }

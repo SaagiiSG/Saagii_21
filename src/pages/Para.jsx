@@ -20,7 +20,7 @@ const word = {
 
 function RevealLine({ children }) {
     return (
-        <span className="block w-full overflow-hidden pb-[0.14em] -mb-[0.14em]">
+        <span className="block w-full overflow-hidden pb-[0.14em] mb-[-0.14em]">
             <motion.span variants={line} className="block w-full">{children}</motion.span>
         </span>
     )
@@ -28,7 +28,7 @@ function RevealLine({ children }) {
 
 export default function Para(props){
     const lines = [
-        <>{props.lineOne}<span className="text-[var(--vermillion)]">{props.insideSpan}</span>{props.lineOneC}</>,
+        <>{props.lineOne}<span className="text-(--vermillion)">{props.insideSpan}</span>{props.lineOneC}</>,
         props.lineTwo,
         props.lineThree,
         props.lineFour,
@@ -36,9 +36,9 @@ export default function Para(props){
     ].filter((l) => l !== undefined && l !== null && l !== "")
 
     return(
-        <article id={props.id} className={`relative flex flex-col items-start sm:items-center justify-center w-full sm:h-screen h-[70vh] pl-8 ${props.dark ? "bg-[var(--ink)] text-[var(--paper)]" : ""}`}>
+        <article id={props.id} className={`relative flex flex-col items-start sm:items-center justify-center w-full sm:h-screen h-[70vh] pl-8 ${props.dark ? "bg-(--ink) text-(--paper)" : ""}`}>
             {props.backdrop}
-            <SectionHeader className={`relative w-full pl-2 sm:w-[65%] ${props.dark ? "!text-[#b3aea4]" : ""}`}>{props.header}</SectionHeader>
+            <SectionHeader className={`relative w-full pl-2 sm:w-[65%] ${props.dark ? "text-[#b3aea4]!" : ""}`}>{props.header}</SectionHeader>
 
             <motion.div
                 variants={container}
@@ -75,7 +75,7 @@ export default function Para(props){
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: "-10%" }}
                     transition={{ duration: 0.6, delay: 0.55, ease: EASE }}
-                    className={`relative mt-8 font-body text-[18px] md:text-[20px] tracking-[2px] underline underline-offset-4 decoration-[var(--vermillion)] hover:text-[var(--vermillion)] duration-300 active:scale-[0.98] ${props.dark ? "text-[var(--paper)]" : "text-[var(--ink)]"}`}
+                    className={`relative mt-8 font-body text-[18px] md:text-[20px] tracking-[2px] underline underline-offset-4 decoration-(--vermillion) hover:text-(--vermillion) duration-300 active:scale-[0.98] ${props.dark ? "text-(--paper)" : "text-(--ink)"}`}
                 >
                     {props.cta.label} {`>`}
                 </motion.a>

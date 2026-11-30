@@ -16,10 +16,10 @@ export default function ScrollProgress() {
       className="hidden md:block fixed right-[28px] top-[16vh] h-[68vh] w-px bg-[#1918161a] z-40"
     >
       <motion.div
-        className="w-full h-full bg-[var(--ink)] origin-top"
+        className="w-full h-full bg-(--ink) origin-top"
         style={{ scaleY }}
       />
-      <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 w-[7px] h-[7px] bg-[var(--vermillion)] rounded-[1px] rotate-45" />
+      <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 w-[7px] h-[7px] bg-(--vermillion) rounded-[1px] rotate-45" />
     </div>
   );
 }

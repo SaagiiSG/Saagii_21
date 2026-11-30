@@ -18,10 +18,10 @@ const GRAIN =
 
 function Home(){
     return(
-        <main className='w-full h-auto sm:min-h-screen flex flex-col items-center bg-[var(--paper)] text-[var(--ink)]' style={{fontFamily:'sora'}}>
+        <main className='w-full h-auto sm:min-h-screen flex flex-col items-center bg-(--paper) text-(--ink)' style={{fontFamily:'sora'}}>
           <div
             aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-[70] opacity-[0.05] mix-blend-multiply"
+            className="pointer-events-none fixed inset-0 z-70 opacity-[0.05] mix-blend-multiply"
             style={{ backgroundImage: `url("${GRAIN}")` }}
           />
           <ScrollProgress/>

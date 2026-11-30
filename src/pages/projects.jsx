@@ -127,7 +127,7 @@ export default function Projects(){
                     href={p.link}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-6 text-[20px] font-body font-light underline underline-offset-4 opacity-80 hover:opacity-100 hover:text-[var(--vermillion)] duration-300 active:scale-[0.98]"
+                    className="mt-6 text-[20px] font-body font-light underline underline-offset-4 opacity-80 hover:opacity-100 hover:text-(--vermillion) duration-300 active:scale-[0.98]"
                 >
                     {p.linkLabel} <span aria-hidden="true">{">"}</span>
                 </a>

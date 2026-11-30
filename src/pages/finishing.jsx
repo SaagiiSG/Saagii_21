@@ -16,7 +16,7 @@ export default function Finish(){
     const pathLength = useSpring(scrollYProgress, { stiffness: 80, damping: 24, mass: 0.5 })
 
     return(
-    <article ref={ref} className='relative w-full h-[70vh] sm:h-[100vh] flex flex-col justify-center items-center overflow-hidden'>
+    <article ref={ref} className='relative w-full h-[70vh] sm:h-screen flex flex-col justify-center items-center overflow-hidden'>
         <Enso
             progress={pathLength}
             strokeWidth={9}

@@ -10,7 +10,7 @@ const EASE = [0.23, 1, 0.32, 1]
 
 function Line({ children, delay }) {
     return (
-        <span className="block overflow-hidden pb-[0.12em] -mb-[0.12em]">
+        <span className="block overflow-hidden pb-[0.12em] mb-[-0.12em]">
             <motion.span
                 className="block"
                 initial={{ y: "110%", opacity: 0 }}
@@ -34,7 +34,7 @@ function Hero() {
     const fade = useTransform(scrollYProgress, [0, 0.75], [1, 0])
 
     return (
-        <article ref={articleRef} className='relative h-[70vh] w-full sm:h-[100vh] flex flex-col items-start sm:justify-center sm:items-center justify-start pt-[200px] pl-8 sm:pl-0 sm:pt-0'>
+        <article ref={articleRef} className='relative h-[70vh] w-full sm:h-screen flex flex-col items-start sm:justify-center sm:items-center justify-start pt-[200px] pl-8 sm:pl-0 sm:pt-0'>
             <InkMountains />
             <GooseFlock />
             <Alert />
@@ -59,7 +59,7 @@ function Hero() {
                         delay={1.6}
                         strokeWidth={14}
                         opacity={0.9}
-                        className="absolute -inset-x-[0.24em] -inset-y-[0.08em] w-[calc(100%+0.48em)] h-[calc(100%+0.16em)] -rotate-2"
+                        className="absolute inset-x-[-0.24em] inset-y-[-0.08em] w-[calc(100%+0.48em)] h-[calc(100%+0.16em)] -rotate-2"
                     />
                     <span className="relative">2020</span>
                 </motion.h2>
@@ -75,7 +75,7 @@ function Hero() {
                 <span className="text-[10px] tracking-[4px] uppercase opacity-50 font-body">scroll</span>
                 <div className="h-10 w-px bg-[#19181633] overflow-hidden">
                     <motion.div
-                        className="w-full h-full bg-[var(--ink)]"
+                        className="w-full h-full bg-(--ink)"
                         animate={{ y: ["-100%", "100%"] }}
                         transition={{ duration: 1.7, repeat: Infinity, ease: "easeInOut" }}
                     />

@@ -34,7 +34,7 @@ export default function AsciiWave({ dark = false, fullWidth = false }) {
         let inView = true;
 
         const img = new Image();
-        img.src = waveSrc;
+        img.src = waveSrc.src;
         img.onload = () => {
             ctx.font = font;
             charW = ctx.measureText("M").width;

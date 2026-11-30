@@ -1,19 +1,15 @@
+"use client";
+
 import React from 'react';
-import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { MotionConfig } from 'framer-motion';
 import Nav from './components/navBar';
-import Home from './pages/home.jsx';
-import "./style.css";
+import Home from './sections/home.jsx';
 
 function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <BrowserRouter>
-        <Nav/>
-        <Routes>
-          <Route path='*' element={<Home/>}/>
-        </Routes>
-      </BrowserRouter>
+      <Nav/>
+      <Home/>
     </MotionConfig>
   )
 }

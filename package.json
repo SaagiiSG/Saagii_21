@@ -3,37 +3,31 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "homepage": "https://SaagiiSG.github.io/Saagii_21",
   "scripts": {
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist",
-    "dev": "vite",
-    "build": "vite build",
-    "lint": "eslint . - ext js,jsx - report-unused-disable-directives - max-warnings 0",
-    "preview": "vite preview"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint . - ext js,jsx - report-unused-disable-directives - max-warnings 0"
   },
   "dependencies": {
-    "@react-three/fiber": "^8.18.0",
-    "aos": "^2.3.4",
-    "framer-motion": "^11.3.24",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-scroll": "^1.9.0",
+    "@react-three/fiber": "^9.8.2",
+    "framer-motion": "^11.18.2",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "three": "^0.185.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
-    "@types/react": "^18.3.3",
-    "@types/react-dom": "^18.3.0",
-    "@vitejs/plugin-react": "^4.3.1",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "eslint": "^8.57.0",
     "eslint-plugin-react": "^7.34.3",
     "eslint-plugin-react-hooks": "^4.6.2",
     "eslint-plugin-react-refresh": "^0.4.7",
-    "gh-pages": "^6.3.0",
     "postcss": "^8.4.40",
-    "react-router-dom": "^6.25.1",
     "tailwindcss": "^4.3.5",
-    "vite": "^5.4.14"
+    "typescript": "^5"
   }
 }

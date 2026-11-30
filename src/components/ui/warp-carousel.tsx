@@ -28,12 +28,8 @@ export interface WarpCard {
   accent?: string;
   /** Labels for the detail: slider ends, or the crosshair pill and its two badges. */
   labels?: string[];
-  /** Print card (Saagii_21): a screenshot shown in the card's window. Same-origin URL so the canvas stays readable by WebGL. */
-  image?: string;
-  /** Print card: a square logo drawn beside the title (or large in the window when there is no image). */
+  /** Mark card (Saagii_21): a logo (transparent PNG, same origin so WebGL can read it). The card is then just the logo, no plane. */
   logo?: string;
-  /** Print card: small grey line under the footer, e.g. the domain. */
-  note?: string;
 }
 
 export interface WarpCarouselProps {
@@ -55,7 +51,7 @@ export interface WarpCarouselProps {
   background?: string;
   /** Overrides every card's own glow colour for the top and bottom glows. */
   glow?: string;
-  /** Ink mode (Saagii_21): side cards print in sumi ink on paper and bloom to colour at the front; the edge flare loses its rainbow split. */
+  /** Ink mode (Saagii_21): marks bloom from sumi ink to colour at the front, ink-wash mountains drift behind the ring, and the edge flare drags like a dry brush instead of splitting into a rainbow. */
   ink?: boolean;
   /** Strength of the wide-lens flare at the left and right edges, 0 to 1. */
   warp?: number;
@@ -562,173 +558,33 @@ function paintCard(cv: HTMLCanvasElement, card: WarpCard, family: string) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Print card (Saagii_21): washi paper, ink frame, logo, screenshot,   */
-/* footer and a vermillion hanko seal with the number.                 */
+/* Mark card (Saagii_21): no card at all, just the project's logo on a */
+/* transparent plane, with a soft ink bleed under it.                  */
 /* ------------------------------------------------------------------ */
 
-const WASHI: [number, number, number] = [243, 238, 228];
-const SUMI: [number, number, number] = [25, 24, 22];
-const SHU: [number, number, number] = [191, 59, 34];
-
-type CardPics = { image?: HTMLImageElement; logo?: HTMLImageElement };
+type CardPics = { logo?: HTMLImageElement };
 const ready = (im?: HTMLImageElement) => !!im && im.complete && im.naturalWidth > 0;
 
-function rng(seed: number) {
-  let s = seed;
-  return () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
-}
-
-function paintWashi(ctx: CanvasRenderingContext2D, w: number, h: number, k: number) {
-  const img = ctx.createImageData(w, h);
-  const d = img.data;
-  const r = rng(98765);
-  for (let i = 0; i < w * h; i++) {
-    const n = (r() - 0.5) * 22;
-    d[i * 4] = WASHI[0] + n;
-    d[i * 4 + 1] = WASHI[1] + n;
-    d[i * 4 + 2] = WASHI[2] + n;
-    d[i * 4 + 3] = 255;
-  }
-  ctx.putImageData(img, 0, 0);
-  // long faint fibres, the way kozo shows through washi
-  ctx.setTransform(k, 0, 0, k, 0, 0);
-  ctx.lineCap = "round";
-  for (let i = 0; i < 70; i++) {
-    const x = r() * CW;
-    const y = r() * CH;
-    const a = r() * Math.PI * 2;
-    const len = 6 + r() * 26;
-    ctx.strokeStyle = rgba(SUMI, 0.025 + r() * 0.035);
-    ctx.lineWidth = 0.25 + r() * 0.35;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.quadraticCurveTo(x + Math.cos(a + 0.6) * len * 0.5, y + Math.sin(a + 0.6) * len * 0.5, x + Math.cos(a) * len, y + Math.sin(a) * len);
-    ctx.stroke();
-  }
-}
-
-function drawCover(ctx: CanvasRenderingContext2D, im: HTMLImageElement, x: number, y: number, w: number, h: number) {
-  const s = Math.max(w / im.naturalWidth, h / im.naturalHeight);
-  const sw = w / s;
-  const sh = h / s;
-  ctx.drawImage(im, (im.naturalWidth - sw) / 2, 0, sw, sh, x, y, w, h);
-}
-
-function paintPrint(cv: HTMLCanvasElement, card: WarpCard, family: string, pics: CardPics) {
-  const w = cv.width;
-  const h = cv.height;
+function paintMark(cv: HTMLCanvasElement, pics: CardPics) {
   const ctx = cv.getContext("2d");
   if (!ctx) return;
-  const k = w / CW;
+  const k = cv.width / CW;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.globalCompositeOperation = "source-over";
-  paintWashi(ctx, w, h, k);
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const im = pics.logo;
+  if (!ready(im)) return;
+  // fit inside 200 x 150 units, centred on the card
+  const s = Math.min(200 / im!.naturalWidth, 150 / im!.naturalHeight);
+  const w = im!.naturalWidth * s;
+  const h = im!.naturalHeight * s;
   ctx.setTransform(k, 0, 0, k, 0, 0);
-  ctx.textBaseline = "alphabetic";
-  const title = `"Sora", ${family}`;
-
-  // frame: a heavy outer line and a hairline inside it, like a woodblock cartouche
-  ctx.strokeStyle = rgba(SUMI, 0.85);
-  ctx.lineWidth = 1.3;
-  ctx.beginPath();
-  ctx.roundRect(8, 8, CW - 16, CH - 16, 3);
-  ctx.stroke();
-  ctx.strokeStyle = rgba(SUMI, 0.35);
-  ctx.lineWidth = 0.45;
-  ctx.beginPath();
-  ctx.roundRect(11, 11, CW - 22, CH - 22, 2);
-  ctx.stroke();
-
-  // header: logo, name, role
-  const [name, role] = (card.title || "").split("\n");
-  let tx = 20;
-  if (ready(pics.logo) && pics.image) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(20, 20, 26, 26, 5);
-    ctx.clip();
-    ctx.drawImage(pics.logo!, 20, 20, 26, 26);
-    ctx.restore();
-    tx = 54;
-  }
-  ctx.fillStyle = rgba(SUMI, 0.95);
-  ctx.font = fontStr(600, sizeForCap(ctx, 600, title, 8.4, "H"), title);
-  ctx.fillText(name || "", tx, 32);
-  if (role) {
-    ctx.fillStyle = rgba(SUMI, 0.6);
-    ctx.font = fontStr(300, sizeForCap(ctx, 300, family, 6, "H"), family);
-    ctx.fillText(role, tx, 45);
-  }
-
-  // window: the screenshot printed onto the paper (multiply lets the washi show through)
-  const sx = CW - 20 - 34;
-  const sy = CH - 20 - 34;
-  const wx = 20;
-  const wy = 56;
-  const ww = CW - 40;
-  const wh = sy - 14 - wy;
-  if (ready(pics.image)) {
-    ctx.globalCompositeOperation = "multiply";
-    drawCover(ctx, pics.image!, wx, wy, ww, wh);
-    ctx.globalCompositeOperation = "source-over";
-  } else if (ready(pics.logo)) {
-    // no screenshot: the logo inside a brushed ensō
-    const cx = wx + ww / 2;
-    const cy = wy + wh / 2;
-    const r = rng(4242);
-    for (let i = 0; i < 300; i++) {
-      const a = -Math.PI / 2 + 0.5 + (i / 300) * Math.PI * 1.82;
-      const t = i / 300;
-      ctx.strokeStyle = rgba(SUMI, 0.75 * (1 - t * 0.55));
-      ctx.lineWidth = 6.5 * (1 - t * 0.7) + r() * 0.8;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 50 + r() * 0.8, a, a + 0.03);
-      ctx.stroke();
-    }
-    ctx.drawImage(pics.logo!, cx - 26, cy - 26, 52, 52);
-  } else {
-    ctx.fillStyle = rgba(SUMI, 0.06);
-    ctx.fillRect(wx, wy, ww, wh);
-  }
-  ctx.strokeStyle = rgba(SUMI, 0.8);
-  ctx.lineWidth = 0.8;
-  ctx.strokeRect(wx, wy, ww, wh);
-
-  // footer, level with the seal
-  const fy = sy + 17;
-  if (card.footer) {
-    ctx.fillStyle = rgba(SUMI, 0.85);
-    ctx.font = fontStr(400, sizeForCap(ctx, 400, family, 6.6, "H"), family);
-    ctx.fillText(card.footer, 20, fy);
-  }
-  if (card.note) {
-    ctx.fillStyle = rgba(SUMI, 0.45);
-    ctx.font = fontStr(300, sizeForCap(ctx, 300, family, 5.2, "H"), family);
-    ctx.fillText(card.note, 20, fy + 13);
-  }
-
-  // hanko: vermillion seal with the number, slightly turned, ink not quite reaching every grain
+  // the bleed: a blurred, faint copy, like ink spreading into the fibres around the stamp
   ctx.save();
-  ctx.translate(sx + 17, sy + 17);
-  ctx.rotate(-0.05);
-  ctx.fillStyle = rgba(SHU, 0.92);
-  ctx.beginPath();
-  ctx.roundRect(-17, -17, 34, 34, 2.5);
-  ctx.fill();
-  ctx.strokeStyle = rgba(WASHI, 0.85);
-  ctx.lineWidth = 0.9;
-  ctx.beginPath();
-  ctx.roundRect(-14, -14, 28, 28, 1.5);
-  ctx.stroke();
-  ctx.fillStyle = rgba(WASHI, 0.95);
-  ctx.textAlign = "center";
-  ctx.font = fontStr(600, sizeForCap(ctx, 600, title, 10), title);
-  ctx.fillText(card.value || "", 0, 5);
-  ctx.textAlign = "left";
-  const r = rng(card.value ? card.value.charCodeAt(card.value.length - 1) * 977 : 7);
-  ctx.fillStyle = rgba(WASHI, 0.55);
-  for (let i = 0; i < 70; i++) ctx.fillRect(-17 + r() * 34, -17 + r() * 34, 0.4 + r() * 0.9, 0.4 + r() * 0.7);
+  ctx.filter = `blur(${7 * k}px)`;
+  ctx.globalAlpha = 0.22;
+  ctx.drawImage(im!, (CW - w) / 2, (CH - h) / 2, w, h);
   ctx.restore();
+  ctx.drawImage(im!, (CW - w) / 2, (CH - h) / 2, w, h);
 }
 
 /**
@@ -797,13 +653,20 @@ uniform vec3 uGlowShape[8];
 uniform vec3 uBg;
 uniform float uWarp;
 uniform float uMix;
-uniform float uTone[8];
-uniform float uChroma;
+uniform float uTone[8];   // ink mode: 1 = full colour at the front, 0 = sumi ink
+uniform float uChroma;    // 1: the reference's rainbow lens split; 0: ink mode
+uniform float uDrift;     // ring progress, so the ink-wash mountains drift with the turn
 out vec4 outColor;
 
-// ink mode: a card off to the side prints in sumi on washi; uTone 1 is full colour
 const vec3 SUMI = vec3(0.098, 0.094, 0.086);
-const vec3 WASHI = vec3(0.953, 0.933, 0.894);
+
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p){
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
 
 const float F = ${FOCAL.toFixed(2)};
 const float CW = ${CW.toFixed(1)};
@@ -864,12 +727,18 @@ vec4 shadeCard(vec4 pose, float tone, vec2 ps, float fx, float fy, out float dep
   vec2 uv = vec2(s / CW + 0.5, 0.5 - y / CH);
   vec4 tex = textureGrad(uTex, vec3(uv, pose.w), vec2(fs / CW, 0.0), vec2(0.0, fyc / CH));
   depth = t;
-  vec3 rgb = tex.rgb;
+  // textures are premultiplied, so a mark card's transparent plane adds nothing
+  vec3 rgb = tex.rgb / max(tex.a, 1e-4);
   if (tone < 1.0) {
-    float l = mix(0.22, 1.0, smoothstep(0.04, 0.96, dot(rgb, vec3(0.299, 0.587, 0.114))));
-    rgb = mix(mix(SUMI, WASHI, l), rgb, tone);
+    // ink bloom: colour spreads from the middle of the mark outward along a ragged, wet edge
+    vec2 m = (uv - 0.5) * vec2(1.0, 1.25);
+    float r = length(m) * 1.7 + (vnoise(uv * 9.0 + pose.w * 7.0) - 0.5) * 0.55 + (vnoise(uv * 31.0) - 0.5) * 0.18;
+    float reach = tone * 2.0 - 0.4;
+    float wet = 1.0 - smoothstep(reach - 0.08, reach + 0.04, r);
+    float l = mix(0.08, 1.0, smoothstep(0.04, 0.96, dot(rgb, vec3(0.299, 0.587, 0.114))));
+    rgb = mix(mix(SUMI, uBg, l), rgb, wet);
   }
-  return vec4(rgb, 1.0) * cov;
+  return vec4(rgb * tex.a, tex.a) * cov;
 }
 
 vec4 scene(vec2 ps, float fx, float fy, int base){
@@ -909,17 +778,44 @@ vec4 glowAt(vec2 pu, float halfH, int base){
   return sum;
 }
 
+// ink mode: three ink-wash mountain ranges behind the ring, far to near. Each drifts with the turn at its
+// own depth, darkens along its brushed ridge line, thins into mist below, and fades out before the stage
+// edge so the canvas never shows a box
+vec3 scenery(vec2 pu, float halfH){
+  vec3 col = uBg;
+  float px = 1.0 / uUnit;
+  float mist = smoothstep(-halfH + 4.0, -halfH + 150.0, pu.y);
+  for (int i = 0; i < 3; i++){
+    float fi = float(i);
+    float x = pu.x * (0.0038 + fi * 0.0026) + uDrift * (0.18 + fi * 0.22) + fi * 17.3;
+    // broad shape + ridged term for peaks + a little grit
+    float peaks = 1.0 - abs(2.0 * vnoise(vec2(x * 1.5, fi + 3.1)) - 1.0);
+    float ridge = vnoise(vec2(x, fi)) * 0.6 + peaks * peaks * 0.28 + vnoise(vec2(x * 5.3, fi + 7.7)) * 0.12;
+    float top = (55.0 - fi * 80.0) + (ridge - 0.45) * (190.0 - fi * 60.0);
+    float d = top - pu.y;
+    if (d <= -px) continue;
+    float edge = smoothstep(-px, px, d);
+    // light wash that pools under the ridge and thins into mist below it
+    float body = (0.05 + fi * 0.025) * (0.15 + 0.85 * exp(-d / (38.0 + fi * 12.0)));
+    float line = (0.07 + fi * 0.04) * exp(-max(d, 0.0) / 1.6);
+    col = mix(col, SUMI, clamp((body + line) * edge * mist, 0.0, 1.0));
+  }
+  return col;
+}
+
 vec3 stage(vec2 pu, float halfH, int base){
+  vec3 ground = uChroma < 0.5 ? scenery(pu, halfH) : uBg;
   vec4 g = glowAt(pu, halfH, base);
-  if (g.a <= 0.0) return uBg;
+  if (g.a <= 0.0) return ground;
   float I = clamp(g.a, 0.0, 1.0);
-  vec3 drop = uBg - g.rgb / g.a;
-  return uBg - drop * pow(vec3(I), vec3(0.8, 1.6, 1.0)); // ls:keep (per-channel falloff exponents, not a colour)
+  vec3 drop = ground - g.rgb / g.a;
+  return ground - drop * pow(vec3(I), vec3(0.8, 1.6, 1.0)); // ls:keep (per-channel falloff exponents, not a colour)
 }
 
 vec3 render(vec2 pu, float halfH, int base){
   // stages wider than 5:4 simply run the outermost flare column on to the edge
-  float au = min(abs(pu.x), 360.0);
+  float ax = abs(pu.x);
+  float au = min(ax, 360.0);
   float px = 1.0 / uUnit;
   vec3 bg = stage(pu, halfH, base);
   if (au < 236.0 || uWarp <= 0.0) {
@@ -935,6 +831,21 @@ vec3 render(vec2 pu, float halfH, int base){
   float fyb = 1.0 + 15.0 * smoothstep(280.0, 352.0, au) * uWarp;
   // the stretched outer flare reads a touch brighter, as if lit through the lens
   float gain = 1.0 + 0.17 * smoothstep(285.0, 350.0, au) * uWarp * uChroma;
+  if (uChroma < 0.5) {
+    // ink mode: one sample, dragged like a dry brush instead of split like glass. The strip wobbles in y
+    // like ink pulled across paper, breaks into bristle streaks, and runs out of ink toward the edge
+    float drag = smoothstep(250.0, 360.0, au);
+    float wy = pu.y + (vnoise(vec2(pu.y * 0.03, ax * 0.006)) - 0.5) * 18.0 * drag;
+    float S = lensS(au);
+    float fx = px * max(abs(lensH(au + 0.5) - lensH(au - 0.5)), 0.02) * blur;
+    vec4 c = scene(vec2(sg * lensH(au), wy / S), fx, px / S * fyb, base);
+    // dry brush: coarse bristle gaps, then fine broken fibres that thin out as the stroke runs on
+    float bristle = smoothstep(0.32, 0.68, vnoise(vec2(pu.y * 0.6, ax * 0.004 + 3.7)));
+    bristle *= mix(0.55, 1.0, vnoise(vec2(pu.y * 2.2, ax * 0.025)));
+    bristle = mix(1.0, bristle, drag);
+    c *= bristle * (1.0 - smoothstep(300.0, 470.0, ax));
+    return c.rgb + (1.0 - c.a) * bg;
+  }
   vec3 acc;
   for (int ch = 0; ch < 3; ch++){
     // each channel reads a slightly different strip at the outer edge: red nearest the centre, blue furthest,
@@ -1002,7 +913,7 @@ function createGL(canvas: HTMLCanvasElement): GLState | null {
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const tex = gl.createTexture()!;
   const loc: Record<string, WebGLUniformLocation | null> = {};
-  for (const n of ["uTex", "uRes", "uUnit", "uPose", "uGlowCol", "uGlowShape", "uBg", "uWarp", "uMix", "uTone", "uChroma"]) loc[n] = gl.getUniformLocation(prog, n);
+  for (const n of ["uTex", "uRes", "uUnit", "uPose", "uGlowCol", "uGlowShape", "uBg", "uWarp", "uMix", "uTone", "uChroma", "uDrift"]) loc[n] = gl.getUniformLocation(prog, n);
   const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
   (tex as unknown as { aniso: unknown }).aniso = aniso;
   return { gl, prog, tex, loc, layers: 0, texW: 0 };
@@ -1013,6 +924,8 @@ function uploadCards(st: GLState, canvases: HTMLCanvasElement[]) {
   const w = canvases[0].width;
   const h = canvases[0].height;
   gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex);
+  // premultiplied so transparent mark cards filter and mip without dark fringes (opaque cards are unchanged)
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.RGBA8, w, h, canvases.length, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
   canvases.forEach((cv, i) => {
     gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, w, h, 1, gl.RGBA, gl.UNSIGNED_BYTE, cv);
@@ -1298,14 +1211,14 @@ export function WarpCarousel({
       im.src = src;
       return im;
     };
-    const pics: CardPics[] = list.map((c) => ({ image: load(c.image), logo: load(c.logo) }));
+    const pics: CardPics[] = list.map((c) => ({ logo: load(c.logo) }));
 
     const paintAll = (w: number) => {
       cardCanvases = list.map((card, i) => {
         const cv = document.createElement("canvas");
         cv.width = w;
         cv.height = Math.round((w * CH) / CW);
-        if (card.image || card.logo) paintPrint(cv, card, font, pics[i]);
+        if (card.logo) paintMark(cv, pics[i]);
         else paintCard(cv, card, font);
         return cv;
       });
@@ -1420,6 +1333,7 @@ export function WarpCarousel({
         gl.uniform1f(loc.uMix, mix);
         gl.uniform1fv(loc.uTone, toneArr);
         gl.uniform1f(loc.uChroma, ink ? 0 : 1);
+        gl.uniform1f(loc.uDrift, P);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       } else if (ctx2d) {
         const css = `rgb(${bg[0]}, ${bg[1]}, ${bg[2]})`;
@@ -1520,7 +1434,7 @@ export function WarpCarousel({
     };
     fonts?.addEventListener?.("loadingdone", repaint);
     // one repaint once every screenshot and logo has loaded (or failed), not one per image
-    const waits = pics.flatMap((p) => [p.image, p.logo]).filter((im): im is HTMLImageElement => !!im);
+    const waits = pics.map((p) => p.logo).filter((im): im is HTMLImageElement => !!im);
     if (waits.length) Promise.all(waits.map((im) => im.decode().catch(() => {}))).then(repaint);
 
     draw(t0);
